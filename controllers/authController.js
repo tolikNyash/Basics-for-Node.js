@@ -1,4 +1,5 @@
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const AppError = require('../utils/AppError');
 
@@ -25,7 +26,7 @@ exports.register = async (req, res, next) => {
     // роль из тела запроса НЕ принимаем: иначе любой зарегистрируется админом
     const user = await User.create({ email, passwordHash });
 
-    // Задание 2: хеш в ответ не отправляем, поля перечисляем вручную
+    // хеш в ответ не отправляем, поля перечисляем вручную
     res.status(201).json({
       success: true,
       data: { id: user._id, email: user.email, role: user.role }
@@ -45,10 +46,29 @@ exports.login = async (req, res, next) => {
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) throw new AppError('Неверный email или пароль', 401);
 
+    const token = jwt.sign(
+      { id: user._id, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: '2h' }
+    );
+
     res.json({
       success: true,
       message: 'Аутентификация успешна',
+      token,
       data: { id: user._id, email: user.email, role: user.role }
+    });
+  } catch (err) { next(err); }
+};
+
+// Задание 1 (ЛР 12): профиль текущего пользователя
+exports.me = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id);   // passwordHash скрыт (select: false)
+    if (!user) throw new AppError('Пользователь не найден', 404);
+    res.json({
+      success: true,
+      data: { id: user._id, email: user.email, role: user.role, createdAt: user.createdAt }
     });
   } catch (err) { next(err); }
 };

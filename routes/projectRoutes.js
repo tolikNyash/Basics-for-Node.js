@@ -1,8 +1,18 @@
 const express = require('express');
 const c = require('../controllers/projectController');
+const { verifyToken, requireRole } = require('../middlewares/authMiddleware');
 const router = express.Router();
 
-router.route('/').get(c.getAll).post(c.create);
-router.route('/:id').get(c.getOne).put(c.update).patch(c.update).delete(c.remove);
+const adminOnly = [verifyToken, requireRole('admin')];
+
+// публично
+router.get('/', c.getAll);
+router.get('/:id', c.getOne);
+
+// только администратор
+router.post('/', adminOnly, c.create);
+router.put('/:id', adminOnly, c.update);
+router.patch('/:id', adminOnly, c.update);
+router.delete('/:id', adminOnly, c.remove);
 
 module.exports = router;
