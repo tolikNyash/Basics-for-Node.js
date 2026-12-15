@@ -27,7 +27,8 @@
     "mongodb": "^7.10.0",
     "mongoose": "^9.13.5",
     "multer": "^2.5.0",
-    "mysql2": "^3.26.7"
+    "mysql2": "^3.26.7",
+    "sequelize": "^6.37.8"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

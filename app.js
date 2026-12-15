@@ -9,7 +9,8 @@ const projectRoutes = require('./routes/projectRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const pageRoutes = require('./routes/pageRoutes');
 const sqlRoutes = require('./routes/sqlRoutes');
-
+const ormRoutes = require('./routes/ormRoutes');
+const { sequelize } = require('./models/sequelizeModels');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -21,6 +22,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(requestLogger);
 app.use('/api/sql', sqlRoutes);
+app.use('/api/orm', ormRoutes);
 
 app.use('/', pageRoutes);
 app.use('/api/portfolio', portfolioRoutes);
@@ -36,8 +38,10 @@ app.use((req, res) => {
 app.use(errorHandler);
 
 mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
+  .then( async () => {
     console.log('MongoDB подключена');
+    await sequelize.sync({alter: true});
+    console.log('Sequlize: таблицы синхронизированы');
     app.listen(port, () => console.log(`Сервер запущен: http://localhost:${port}`));
   })
   .catch((err) => {

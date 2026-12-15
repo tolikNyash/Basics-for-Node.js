@@ -10,6 +10,14 @@ function errorHandler(err, req, res, next) {
     statusCode = 400;
     message = `Некорректное значение поля ${err.path}`;
   }
+  if (err.name === 'SequelizeUniqueConstraintError') {
+    statusCode = 409;
+    message = 'Такое значение уже существует';
+  }
+  if (err.name === 'SequelizeValidationError') {
+    statusCode = 400;
+    message = err.errors.map((e) => e.message).join('; ');
+  }
   console.error('Ошибка сервера:', message);
   res.status(statusCode).json({ success: false, error: message });
 }
