@@ -1,6 +1,16 @@
 function errorHandler(err, req, res, next) {
-  console.error('Ошибка сервера:', err.message);
-  const statusCode = err.statusCode || 500;
-  res.status(statusCode).json({ success: false, error: err.message || 'Внутренняя ошибка сервера' });
+  let statusCode = err.statusCode || 500;
+  let message = err.message || 'Внутренняя ошибка сервера';
+
+  if (err.name === 'ValidationError') {
+    statusCode = 400;
+    message = Object.values(err.errors).map((e) => e.message).join('; ');
+  }
+  if (err.name === 'CastError') {
+    statusCode = 400;
+    message = `Некорректное значение поля ${err.path}`;
+  }
+  console.error('Ошибка сервера:', message);
+  res.status(statusCode).json({ success: false, error: message });
 }
 module.exports = errorHandler;

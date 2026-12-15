@@ -1,33 +1,40 @@
-const ProjectModel = require('../models/projectModel');
+const Project = require('../models/Project');
 const AppError = require('../utils/AppError');
 
-exports.getProjects = async (req, res, next) => {
+exports.getAll = async (req, res, next) => {
   try {
-    const data = await ProjectModel.findAll();
-    res.json({ success: true, count: data.length, data });
+    const projects = await Project.find().sort({ createdAt: -1 });
+    res.json({ success: true, count: projects.length, data: projects });
   } catch (err) { next(err); }
 };
 
-exports.createProject = async (req, res, next) => {
+exports.getOne = async (req, res, next) => {
   try {
-    if (!req.body.title) throw new AppError('Название проекта обязательно', 400);
-    const created = await ProjectModel.create(req.body);
-    res.status(201).json({ success: true, data: created });
+    const project = await Project.findById(req.params.id);
+    if (!project) throw new AppError('Проект не найден', 404);
+    res.json({ success: true, data: project });
   } catch (err) { next(err); }
 };
 
-exports.updateProject = async (req, res, next) => {
+exports.create = async (req, res, next) => {
   try {
-    const updated = await ProjectModel.update(req.params.id, req.body);
+    const project = await Project.create(req.body || {});
+    res.status(201).json({ success: true, data: project });
+  } catch (err) { next(err); }
+};
+
+exports.update = async (req, res, next) => {
+  try {
+    const updated = await Project.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
     if (!updated) throw new AppError('Проект не найден', 404);
     res.json({ success: true, data: updated });
   } catch (err) { next(err); }
 };
 
-exports.deleteProject = async (req, res, next) => {
+exports.remove = async (req, res, next) => {
   try {
-    const ok = await ProjectModel.remove(req.params.id);
-    if (!ok) throw new AppError('Проект не найден', 404);
+    const deleted = await Project.findByIdAndDelete(req.params.id);
+    if (!deleted) throw new AppError('Проект не найден', 404);
     res.json({ success: true, message: 'Проект удален' });
   } catch (err) { next(err); }
 };
