@@ -18,7 +18,13 @@ function errorHandler(err, req, res, next) {
     statusCode = 400;
     message = err.errors.map((e) => e.message).join('; ');
   }
+   if (err.code === 11000){
+        statusCode = 409;
+        message = 'Такое значение уже существует'
+    }
+    
   console.error('Ошибка сервера:', message);
   res.status(statusCode).json({ success: false, error: message });
 }
+
 module.exports = errorHandler;

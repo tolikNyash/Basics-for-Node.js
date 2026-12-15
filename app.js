@@ -11,6 +11,7 @@ const pageRoutes = require('./routes/pageRoutes');
 const sqlRoutes = require('./routes/sqlRoutes');
 const ormRoutes = require('./routes/ormRoutes');
 const { sequelize } = require('./models/sequelizeModels');
+const authRoutes = require('./routes/authRoutes')
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -23,6 +24,7 @@ app.use(express.json());
 app.use(requestLogger);
 app.use('/api/sql', sqlRoutes);
 app.use('/api/orm', ormRoutes);
+app.use('/api/auth', authRoutes);
 
 app.use('/', pageRoutes);
 app.use('/api/portfolio', portfolioRoutes);
