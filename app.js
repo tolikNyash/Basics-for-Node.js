@@ -8,6 +8,8 @@ const portfolioRoutes = require('./routes/portfolioRoutes');
 const projectRoutes = require('./routes/projectRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const pageRoutes = require('./routes/pageRoutes');
+const sqlRoutes = require('./routes/sqlRoutes');
+
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -18,6 +20,7 @@ app.use(express.static('public'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(requestLogger);
+app.use('/api/sql', sqlRoutes);
 
 app.use('/', pageRoutes);
 app.use('/api/portfolio', portfolioRoutes);
